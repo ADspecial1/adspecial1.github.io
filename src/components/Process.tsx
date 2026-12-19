@@ -8,31 +8,31 @@ import { useGSAP } from '@gsap/react';
 const STEPS = [
   {
     id: "01",
-    title: "Research",
+    title: "Bug Fix & Rescue",
     icon: Search,
-    desc: "Deep dive into problem space, user needs, and technical feasibility.",
-    tags: ["Market Analysis", "User Personas", "Technical Audit"]
+    desc: "App crashing, slow, or stuck on a build error? I find the root cause, fix it, and explain what went wrong.",
+    tags: ["Crashes", "iOS/Android builds", "Performance"]
   },
   {
     id: "02",
-    title: "Design",
+    title: "Chat, Calls & Push",
     icon: PenTool,
-    desc: "High-fidelity prototyping, motion design, and architectural planning.",
-    tags: ["Figma", "Motion Docs", "UI Patterns"]
+    desc: "Add or repair in-app chat, voice and video calls, and push notifications on iOS and Android.",
+    tags: ["WebSockets", "CallKit", "FCM/APNs"]
   },
   {
     id: "03",
-    title: "Development",
+    title: "Apps & Websites",
     icon: Code2,
-    desc: "Clean, performant code using cutting-edge frameworks and libraries.",
-    tags: ["React/Next.js", "GSAP", "Three.js"]
+    desc: "New mobile apps, admin dashboards and business websites, from first screen to store release.",
+    tags: ["React Native", "React", "Node.js"]
   },
   {
     id: "04",
-    title: "Optimization",
+    title: "AI & Backends",
     icon: Rocket,
-    desc: "Meticulous tuning for speed, accessibility, and cinematic finesse.",
-    tags: ["Lighthouse", "SEO", "Perf Audits"]
+    desc: "AI chatbots that answer from your documents, APIs, and AWS data pipelines.",
+    tags: ["RAG", "FastAPI", "AWS"]
   }
 ];
 
@@ -42,9 +42,9 @@ const Process = () => {
   useGSAP(() => {
     const cards = gsap.utils.toArray(".process-card");
     
-    gsap.from(cards, {
-      y: 60,
-      opacity: 0,
+    gsap.fromTo(cards, { y: 60, opacity: 0 }, {
+      y: 0,
+      opacity: 1,
       stagger: 0.15,
       duration: 1,
       ease: "power3.out",
@@ -58,6 +58,7 @@ const Process = () => {
 
   return (
     <section 
+      id="services"
       ref={containerRef}
       style={{
         background: "#080808",
@@ -74,7 +75,7 @@ const Process = () => {
           letterSpacing: "0.4em",
           textTransform: "uppercase"
         }}>
-          Workflow
+          Services
         </span>
         <h2 style={{
           fontFamily: "'Syne', sans-serif",
@@ -84,7 +85,7 @@ const Process = () => {
           margin: "12px 0 0 0",
           letterSpacing: "-0.02em"
         }}>
-          The Creative Process
+          What I can do for you
         </h2>
       </div>
 

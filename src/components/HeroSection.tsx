@@ -312,14 +312,14 @@ export default function HeroSection() {
                             fontSize: "clamp(40px, 6vw, 88px)", color: "#f0ede6",
                             letterSpacing: "-0.03em", lineHeight: 1.05, margin: 0,
                         }}>
-                            I build interfaces
+                            I build apps
                         </h2>
                         <h2 style={{
                             fontFamily: "'Syne', sans-serif", fontWeight: 800,
                             fontSize: "clamp(40px, 6vw, 88px)", color: "#f0ede6",
                             letterSpacing: "-0.03em", lineHeight: 1.05, margin: 0,
                         }}>
-                            that feel inevitable.
+                            people rely on.
                         </h2>
                     </div>
                     <p className="chapter-animate" style={{
@@ -327,7 +327,7 @@ export default function HeroSection() {
                         color: "rgba(240,237,230,0.35)", letterSpacing: "0.15em",
                         marginTop: "28px",
                     }}>
-                        Web Apps &nbsp;·&nbsp; Design Systems &nbsp;·&nbsp; Motion & Interaction
+                        Mobile Apps &nbsp;·&nbsp; Real-time Chat & Calls &nbsp;·&nbsp; Backends & AI
                     </p>
                 </div>
 
@@ -349,12 +349,12 @@ export default function HeroSection() {
                         fontSize: "clamp(44px, 6.5vw, 96px)", color: "#f0ede6",
                         margin: "10px 0",
                     }}>
-                        React & Next.js
+                        Full stack, end to end.
                     </h2>
                     <div className="chapter-animate" style={{
                         display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "10px",
                     }}>
-                        {["React", "Next.js", "TypeScript", "Node.js", "GSAP", "Tailwind"].map(s => (
+                        {["React Native", "TypeScript", "React", "Node.js", "AWS", "Python", "FastAPI"].map(s => (
                             <span key={s} className="chapter-pill">{s}</span>
                         ))}
                     </div>
@@ -403,16 +403,16 @@ export default function HeroSection() {
                         fontSize: "14px", color: "rgba(240,237,230,0.45)",
                         lineHeight: 1.8, maxWidth: "420px", marginTop: "20px",
                     }}>
-                        Building cross-platform apps with smooth 60fps animations,
-                        offline-first architecture, and native feel — shipped to both stores.
+                        Contributed to HYNT and Origis, live on iOS and Android.
+                        Chat and calling, push notifications, crash fixes and performance in production.
                     </p>
                     <div className="chapter-animate" style={{
                         display: "flex", gap: "12px", marginTop: "30px",
                         justifyContent: "flex-end", flexWrap: "wrap",
                     }}>
                         {[
-                            { val: "2+", label: "APPS LIVE" },
-                            { val: "60fps", label: "ANIMATIONS" },
+                            { val: "2", label: "APPS LIVE" },
+                            { val: "Chat+Calls", label: "REAL-TIME" },
                             { val: "iOS+Android", label: "BOTH STORES" },
                         ].map(({ val, label }) => (
                             <div key={label} className="stat-block">
@@ -509,21 +509,21 @@ export default function HeroSection() {
                             fontSize: "clamp(36px, 5.5vw, 80px)", color: "#f0ede6",
                             letterSpacing: "-0.02em", lineHeight: 1.1, margin: 0,
                         }}>
-                            Let's build something
+                            Got an app to build
                         </h2>
                         <h2 style={{
                             fontFamily: "'Syne', sans-serif", fontWeight: 800,
                             fontSize: "clamp(36px, 5.5vw, 80px)", color: "#f0ede6",
                             letterSpacing: "-0.02em", lineHeight: 1.1, margin: 0,
                         }}>
-                            the internet
+                            or a bug to
                         </h2>
                         <h2 style={{
                             fontFamily: "'Syne', sans-serif", fontWeight: 800,
                             fontSize: "clamp(36px, 5.5vw, 80px)", color: "#f0ede6",
                             letterSpacing: "-0.02em", lineHeight: 1.1, margin: 0,
                         }}>
-                            hasn't seen yet.
+                            fix? Let's talk.
                         </h2>
                     </div>
                     <p className="chapter-animate" style={{

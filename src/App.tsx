@@ -6,6 +6,7 @@ import IndustryExperience from './components/IndustryExperience';
 import Projects from './components/Projects';
 import Qualifications from './components/Qualifications';
 import Testimonials from './components/Testimonials';
+import Process from './components/Process';
 
 import CurrentlyLearning from './components/CurrentlyLearning';
 import CustomCursor from './components/CustomCursor';
@@ -70,7 +71,7 @@ function Loading({ exiting }: { exiting: boolean }) {
             marginBottom: '28px',
             animation: 'ld-fade-up 0.7s cubic-bezier(0.16,1,0.3,1) 0.5s both',
           }}>
-            Creative Developer · Portfolio
+            React Native & Full-Stack Developer
           </p>
 
           {/* Name — each word slides up from clip mask */}
@@ -103,7 +104,7 @@ function Loading({ exiting }: { exiting: boolean }) {
             marginTop: '20px',
             animation: 'ld-fade-up 0.7s cubic-bezier(0.16,1,0.3,1) 0.65s both',
           }}>
-            Building digital experiences
+            Apps · Backends · AI
           </p>
         </div>
 
@@ -166,6 +167,9 @@ function App() {
           // setLoading(false);
           setGone(true);
           ScrollTrigger.refresh();
+          // Links like /#contact or /#services land on that section; plain visits stay at the top.
+          const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+          if (target) requestAnimationFrame(() => window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY));
         }, 650);
       }, remaining);
     };
@@ -187,7 +191,7 @@ function App() {
       <CurrentlyLearning />
       <Qualifications />
       <Testimonials />
-      {/* <Process /> */}
+      <Process />
       <Footer />
     </div>
   );

@@ -36,7 +36,7 @@ export default function Footer() {
     };
 
     return (
-        <footer ref={footerRef} className="py-24 px-6 md:px-12 lg:px-24 bg-black text-white w-full relative z-30 overflow-hidden rounded-t-[3rem] border-t border-gray-900">
+        <footer id="contact" ref={footerRef} className="py-24 px-6 md:px-12 lg:px-24 bg-black text-white w-full relative z-30 overflow-hidden rounded-t-[3rem] border-t border-gray-900">
             <div className="flex flex-col items-center justify-center text-center mb-20 md:mb-32">
                 <p className="text-gray-400 tracking-widest uppercase text-sm font-semibold mb-6">Have an idea?</p>
                 <h2 ref={textRef} className="text-5xl sm:text-7xl md:text-[10rem] font-bold tracking-tighter leading-none interactable hover:text-gray-300 transition-colors cursor-pointer">
@@ -51,6 +51,17 @@ export default function Footer() {
                     ashwindubey496@gmail.com
                 </a>
             </div>
+
+            <nav aria-label="Services" className="flex flex-wrap justify-center gap-x-8 gap-y-3 pb-10 max-w-4xl mx-auto">
+                <a href="/consultation/" className="text-[#FF7F3E] hover:text-white transition-colors interactable text-sm font-semibold">Free Consultation</a>
+                <a href="/react-native-bug-fix/" className="text-gray-500 hover:text-white transition-colors interactable text-sm">App Bug Fixing</a>
+                <a href="/react-native-chat-calls-push/" className="text-gray-500 hover:text-white transition-colors interactable text-sm">Chat, Calls & Push</a>
+                <a href="/mobile-app-and-website-development/" className="text-gray-500 hover:text-white transition-colors interactable text-sm">Apps & Websites</a>
+                <a href="/ai-chatbot-and-backend-development/" className="text-gray-500 hover:text-white transition-colors interactable text-sm">AI & Backends</a>
+                <a href="/hire-react-native-developer-mumbai/" className="text-gray-500 hover:text-white transition-colors interactable text-sm">Hire in Mumbai</a>
+                <a href="/guides/" className="text-gray-500 hover:text-white transition-colors interactable text-sm">Guides</a>
+                <a href="/about/" className="text-gray-500 hover:text-white transition-colors interactable text-sm">About</a>
+            </nav>
 
             <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-gray-800/50">
                 <div className="flex gap-8 mb-6 md:mb-0">

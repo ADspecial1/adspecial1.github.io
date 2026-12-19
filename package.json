@@ -6,7 +6,7 @@
   "homepage": "https://adspecial1.github.io",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/seo-pages.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "predeploy": "npm run build",

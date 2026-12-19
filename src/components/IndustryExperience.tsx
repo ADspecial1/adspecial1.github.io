@@ -12,7 +12,7 @@ const experiences = [
         company: "Sencilla Solutions",
         period: "OCT 2025 - JAN 2026",
         image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=2670&auto=format&fit=crop",
-        description: "Developed cross-platform mobile applications using React Native. Built and maintained frontend features, collaborating with design and backend teams to deliver seamless user experiences.",
+        description: "Built and supported a real-time chat system over WebSockets, fixing reconnects and dropped messages across many users at once. Built event features like RSVP and live event interaction, and was the go-to person for app issues on every release.",
     },
     {
         id: 2,
@@ -20,7 +20,7 @@ const experiences = [
         company: "Converge Digital",
         period: "FEB 2026 - SEPT 2026",
         image: "https://images.unsplash.com/photo-1555774698-0b77e0d5fac6?q=80&w=2670&auto=format&fit=crop",
-        description: "Worked on frontend mobile development using React Native, delivering high-quality features and improving app performance for clients across various industries.",
+        description: "Built React Native features for client apps across industries, and tracked down performance problems and cross-platform bugs on iOS and Android.",
     },
     {
         id: 3,
@@ -28,7 +28,7 @@ const experiences = [
         company: "HYNT Solutions",
         period: "OCT 2026 - PRESENT",
         image: "https://images.unsplash.com/photo-1607252650355-f7fd0460ccdb?q=80&w=2670&auto=format&fit=crop",
-        description: "Currently building and enhancing mobile applications as a React Native frontend developer, focusing on clean UI implementation and cross-platform compatibility.",
+        description: "Work on the HYNT app (iOS + Android): in-app chat that keeps unsent messages through restarts, calls that ring on a locked iPhone, push notifications, and fixes for crashes from oversized images. Built the AWS analytics pipeline (SQS, S3, Athena) behind the admin dashboard.",
     }
 ];
 
