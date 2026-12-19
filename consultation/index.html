@@ -36,29 +36,11 @@
 <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
 <label><span>Phone or WhatsApp <small>(optional)</small></span><input name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
 <label><span>Budget <small>(optional)</small></span><select name="budget"><option value="">Not sure yet</option><option>Under $500</option><option>$500 to $2,000</option><option>$2,000 to $5,000</option><option>Over $5,000</option></select></label>
-<label class="full">What do you need?<textarea name="need" required maxlength="3000" rows="5" placeholder="New app, a bug to fix, a website, AI chatbot... deadline and platform help."></textarea></label>
+<label class="full">What do you need?<textarea name="need" required maxlength="3000" rows="4" placeholder="New app, a bug to fix, a website, AI chatbot... deadline and platform help."></textarea></label>
 <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
 <label class="check full"><input type="checkbox" name="consent" required><span>I agree that Aswani Dubey may store these details to reply to me, as described in the <a href="/privacy/">privacy policy</a>.</span></label>
 <button class="btn" type="submit">Send request</button><p class="msg" role="status" aria-live="polite"></p>
-</form>
-<script>
-document.querySelector('form.lead').addEventListener('submit', async function (e) {
-  e.preventDefault();
-  var f = e.target, msg = f.querySelector('.msg'), btn = f.querySelector('button');
-  if (!f.reportValidity()) return;
-  var d = Object.fromEntries(new FormData(f));
-  d.consent = f.consent.checked; d.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; d.page = location.pathname; d.vid = window.adVisitorId && window.adVisitorId();
-  btn.disabled = true; msg.textContent = 'Sending...';
-  try {
-    var r = await fetch(window.AD_API + '/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) });
-    var j = await r.json().catch(function () { return {}; });
-    if (!r.ok) throw new Error(j.error || 'Something went wrong.');
-    f.reset(); msg.textContent = 'Thanks! I will reply by email within 24 hours.';
-    window.gtag && gtag('event', 'generate_lead', { method: 'form' });
-  } catch (err) { msg.textContent = err.message + ' You can also email ashwindubey496@gmail.com.'; }
-  btn.disabled = false;
-});
-</script></section>
+</form></section>
 
 <section><h2>Who it's for</h2><div class="cards"><div class="card"><b>You have an app idea</b><span>We check feasibility, pick the right technology and outline a first version you can afford.</span></div><div class="card"><b>Your app is broken or slow</b><span>Share the error or a screen recording. I tell you the likely cause and what fixing it involves.</span></div><div class="card"><b>You need a website or dashboard</b><span>We map the pages, features and integrations, and I give you a realistic range and timeline.</span></div><div class="card"><b>You want AI in your product</b><span>We look at where a chatbot or automation would actually save time, and what data it needs.</span></div></div></section>
 <section><h2>What you get</h2><ul class="checks"><li>A straight answer on feasibility</li><li>The technology I would use and why</li><li>A price range and timeline</li><li>A short written summary by email after the call</li></ul></section>

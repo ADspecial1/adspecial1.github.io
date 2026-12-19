@@ -128,10 +128,11 @@ th{color:var(--mute);font-weight:500;white-space:nowrap}td.need{min-width:260px;
   var when = function (sk) { return new Date(sk.split('#')[0]).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }); };
 
   function render(d) {
-    var V = d.visits, L = d.leads, days = +$('days').value;
+    var W = d.visits.filter(function (v) { return v.ev === 'whatsapp'; });
+    var V = d.visits.filter(function (v) { return !v.ev; }), L = d.leads, days = +$('days').value;
     var vids = {}; V.forEach(function (v) { if (v.vid) vids[v.vid] = 1; });
     var mobile = V.filter(function (v) { return v.dev === 'mobile'; }).length;
-    $('kpis').innerHTML = [['Page views', V.length], ['Known visitors', Object.keys(vids).length], ['Anonymous views', V.filter(function (v) { return !v.vid; }).length], ['Mobile', V.length ? Math.round(mobile / V.length * 100) + '%' : '0%'], ['Leads', L.length]]
+    $('kpis').innerHTML = [['Page views', V.length], ['Known visitors', Object.keys(vids).length], ['Anonymous views', V.filter(function (v) { return !v.vid; }).length], ['Mobile', V.length ? Math.round(mobile / V.length * 100) + '%' : '0%'], ['Form leads', L.length], ['WhatsApp clicks', W.length]]
       .map(function (k) { return '<div class="kpi"><b>' + esc(k[1]) + '</b><span>' + esc(k[0]) + '</span></div>'; }).join('');
     var per = {}; V.forEach(function (v) { var k = v.pk.slice(2); per[k] = (per[k] || 0) + 1; });
     var dayKeys = []; for (var i = days - 1; i >= 0; i--) dayKeys.push(new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));
@@ -145,6 +146,7 @@ th{color:var(--mute);font-weight:500;white-space:nowrap}td.need{min-width:260px;
     }).join('') || '<tr><td colspan="8" class="muted">No leads yet.</td></tr>';
     $('tops').innerHTML = [
       bars('Top pages', count(V, function (v) { return v.p; })),
+      bars('WhatsApp clicks by page', count(W, function (v) { return v.p; })),
       bars('Traffic sources', count(V, source)),
       bars('Devices', count(V, function (v) { return v.dev; })),
       bars('Operating system', count(V, function (v) { return v.os && (v.os + (v.osv ? ' ' + v.osv.split('.')[0] : '')); })),
