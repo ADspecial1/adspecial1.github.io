@@ -65,7 +65,7 @@ Resources:
             try{b=JSON.parse(e.isBase64Encoded?Buffer.from(e.body||'','base64').toString():e.body||'{}')}catch{return res(400,{error:'bad json'})}
             const now=new Date(),iso=now.toISOString();
             if(r==='POST /t'){
-              const f=['p','ref','title','tz','lang','dev','os','osv','br','model','vid','sid','src','med','cmp','consent'];
+              const f=['p','ref','title','tz','lang','dev','os','osv','br','model','vid','sid','src','med','cmp','consent','ev'];
               const it={pk:'v#'+iso.slice(0,10),sk:iso+'#'+id(),ttl:Math.floor(now/1000)+400*86400,sw:clip(b.sw),sh:clip(b.sh)};
               for(const k of f)it[k]=clip(b[k]);
               await db.send(new PutCommand({TableName:T,Item:JSON.parse(JSON.stringify(it))}));

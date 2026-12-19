@@ -22,10 +22,21 @@ const person = { '@type': 'Person', '@id': `${SITE}/#person`, name: NAME, altern
 const crumbs = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + url })) });
 const faqLd = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 
+const WA = 'https://wa.me/919326239179?text=' + encodeURIComponent('Hi Aswani, I found your website and need help with ');
 const CONSULT_MAIL = `${MAIL}&su=${encodeURIComponent(CONSULT.emailSubject)}&body=${encodeURIComponent(CONSULT.emailBody)}`;
 const nav = `<nav><a class="brand" href="/">${NAME}</a><div class="nl"><a href="/#services">Services</a><a href="/guides/">Guides</a><a href="/about/">About</a><a href="/${HIRE.slug}/">Hire me</a><a href="/#contact">Contact</a></div><a class="nav-btn" href="/consultation/">Free consultation</a></nav>`;
 const footer = `<footer><div><b>Services</b>${SERVICES.map((s) => `<a href="/${s.slug}/">${esc(s.title)}</a>`).join('')}</div><div><b>Guides</b>${GUIDES.map((g) => `<a href="/guides/${g.slug}/">${esc(g.title)}</a>`).join('')}</div><div><b>Projects</b>${PROJECTS.map((p) => `<a href="/projects/${p.slug}/">${esc(p.title)}</a>`).join('')}</div><div><b>Work with me</b><a href="/#contact">Contact</a><a href="/about/">About Aswani Dubey</a><a href="/${HYNT.slug}/">My work on the HYNT app</a><a href="/consultation/">Free 30-minute consultation</a><a href="/${HIRE.slug}/">Hire in Mumbai</a><a href="/${REMOTE.slug}/">Remote: US, UK, EU, AU</a><a href="https://www.linkedin.com/in/aswani-dubey-7170b7239/">LinkedIn</a><a href="https://github.com/ADspecial1">GitHub</a><a href="/">Portfolio home</a><a href="/privacy/">Privacy</a><a href="#" onclick="openConsent();return false">Cookie settings</a></div></footer>`;
-const cta = `<section class="cta"><h2>Talk it through for free</h2><p>Book a free 30-minute consultation about your app, bug or website. You leave with a clear next step and a written summary, whether or not we work together.</p><a class="btn" href="/consultation/">Book a free consultation</a><p class="small">Or email <a href="${MAIL}" rel="noopener">${EMAIL}</a></p></section>`;
+const leadForm = `<form class="lead" novalidate>
+<label>Your name<input name="name" required maxlength="100" autocomplete="name"></label>
+<label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
+<label><span>Phone or WhatsApp <small>(optional)</small></span><input name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
+<label><span>Budget <small>(optional)</small></span><select name="budget"><option value="">Not sure yet</option><option>Under $500</option><option>$500 to $2,000</option><option>$2,000 to $5,000</option><option>Over $5,000</option></select></label>
+<label class="full">What do you need?<textarea name="need" required maxlength="3000" rows="4" placeholder="New app, a bug to fix, a website, AI chatbot... deadline and platform help."></textarea></label>
+<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<label class="check full"><input type="checkbox" name="consent" required><span>I agree that Aswani Dubey may store these details to reply to me, as described in the <a href="/privacy/">privacy policy</a>.</span></label>
+<button class="btn" type="submit">Send request</button><p class="msg" role="status" aria-live="polite"></p>
+</form>`;
+const cta = `<section class="cta" id="quote"><h2>Get a free quote</h2><p>Tell me what you need. I reply within 24 hours with a clear next step, whether or not we work together.</p>${leadForm}<p class="small">Or <a href="/consultation/">book a free 30-minute call</a>, <a href="${WA}" rel="noopener">message me on WhatsApp</a> or email <a href="${MAIL}" rel="noopener">${EMAIL}</a></p></section>`;
 
 function page({ path, title: full, desc, image = '/og.jpg', ld, body }) {
   const url = SITE + path;
@@ -147,34 +158,7 @@ pages.push({
   body: `<header class="hero"><p class="eyebrow">Free · 30 minutes · No obligation</p><h1>${esc(CONSULT.h1)}</h1><p class="lede">${esc(CONSULT.desc)}</p><a class="btn" href="#request">Send your requirement</a><p class="small">Or <a href="${CONSULT_MAIL}" rel="noopener">request a time by email</a>.</p></header>
 <section><p>${esc(CONSULT.intro)}</p></section>
 <section id="request"><h2>Tell me what you need</h2><p>Fill this in and I reply within 24 hours with times for a call. Prefer email? Write to ${EMAIL}.</p>
-<form class="lead" novalidate>
-<label>Your name<input name="name" required maxlength="100" autocomplete="name"></label>
-<label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
-<label><span>Phone or WhatsApp <small>(optional)</small></span><input name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
-<label><span>Budget <small>(optional)</small></span><select name="budget"><option value="">Not sure yet</option><option>Under $500</option><option>$500 to $2,000</option><option>$2,000 to $5,000</option><option>Over $5,000</option></select></label>
-<label class="full">What do you need?<textarea name="need" required maxlength="3000" rows="5" placeholder="New app, a bug to fix, a website, AI chatbot... deadline and platform help."></textarea></label>
-<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-<label class="check full"><input type="checkbox" name="consent" required><span>I agree that Aswani Dubey may store these details to reply to me, as described in the <a href="/privacy/">privacy policy</a>.</span></label>
-<button class="btn" type="submit">Send request</button><p class="msg" role="status" aria-live="polite"></p>
-</form>
-<script>
-document.querySelector('form.lead').addEventListener('submit', async function (e) {
-  e.preventDefault();
-  var f = e.target, msg = f.querySelector('.msg'), btn = f.querySelector('button');
-  if (!f.reportValidity()) return;
-  var d = Object.fromEntries(new FormData(f));
-  d.consent = f.consent.checked; d.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; d.page = location.pathname; d.vid = window.adVisitorId && window.adVisitorId();
-  btn.disabled = true; msg.textContent = 'Sending...';
-  try {
-    var r = await fetch(window.AD_API + '/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) });
-    var j = await r.json().catch(function () { return {}; });
-    if (!r.ok) throw new Error(j.error || 'Something went wrong.');
-    f.reset(); msg.textContent = 'Thanks! I will reply by email within 24 hours.';
-    window.gtag && gtag('event', 'generate_lead', { method: 'form' });
-  } catch (err) { msg.textContent = err.message + ' You can also email ${EMAIL}.'; }
-  btn.disabled = false;
-});
-</script></section>
+${leadForm}</section>
 
 <section><h2>Who it's for</h2><div class="cards">${CONSULT.forWho.map(([t, d]) => `<div class="card"><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div></section>
 <section><h2>What you get</h2>${list(CONSULT.youGet)}</section>
@@ -367,7 +351,7 @@ details p{margin:12px 0 0}
 .bar{display:block;height:10px;border-radius:99px;background:#1c1c1c}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff9a63,var(--acc))}
 
 .cta{text-align:center;padding:clamp(56px,8vw,110px) 0}
-.cta h2{margin-inline:auto}.cta p{margin-inline:auto;max-width:56ch}
+.cta h2{margin-inline:auto}.cta form.lead{margin:28px auto 8px;text-align:left}.cta p{margin-inline:auto;max-width:56ch}
 
 footer{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:32px;padding:56px max(5vw,16px);border-top:1px solid var(--line);background:#050505;border-radius:40px 40px 0 0;margin-top:24px}
 footer div{display:flex;flex-direction:column;gap:9px}

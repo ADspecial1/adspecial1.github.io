@@ -102,6 +102,43 @@
   }
   try { track(); } catch (e) { /* never break the page */ }
 
+  // Lead forms (any page): POST to own API.
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f.matches || !f.matches('form.lead')) return;
+    e.preventDefault();
+    var msg = f.querySelector('.msg'), btn = f.querySelector('button');
+    if (!f.reportValidity()) return;
+    var d = Object.fromEntries(new FormData(f));
+    d.consent = f.consent.checked; d.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; d.page = location.pathname; d.vid = visitorId();
+    btn.disabled = true; msg.textContent = 'Sending...';
+    fetch(API + '/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong.'); }); })
+      .then(function () { f.reset(); msg.textContent = 'Thanks! I will reply within 24 hours.'; gtag('event', 'generate_lead', { method: 'form' }); },
+            function (err) { msg.textContent = err.message + ' You can also email ashwindubey496@gmail.com.'; })
+      .then(function () { btn.disabled = false; });
+  });
+
+  // WhatsApp button (every page except the dashboard). Clicks are logged as leads in GA4 and the own visit log.
+  var WA = 'https://wa.me/919326239179?text=' + encodeURIComponent('Hi Aswani, I found your website and need help with ');
+  function waButton() {
+    if (document.getElementById('ad-wa')) return;
+    var a = document.createElement('a');
+    a.id = 'ad-wa'; a.href = WA; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Chat on WhatsApp');
+    a.innerHTML = '<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.8c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.8 10.8 0 1 1 16 26.8zm5.9-8.1c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.1 1.1-1.1 2.7 1.2 3.2 1.3 3.4c.2.2 2.3 3.5 5.6 4.9 2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5c-.1-.2-.3-.2-.6-.4z"/></svg><span>Chat on WhatsApp</span>';
+    var css = document.createElement('style');
+    css.textContent = '#ad-wa{position:fixed;right:20px;bottom:20px;z-index:2147482000;display:flex;align-items:center;gap:8px;padding:12px 18px 12px 14px;border-radius:999px;background:#25D366;color:#062d17;font:500 15px Outfit,system-ui,sans-serif;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.45);transition:transform .2s}#ad-wa:hover{transform:translateY(-2px)}#ad-wa:focus-visible{outline:2px solid #fff;outline-offset:3px}@media(max-width:760px){#ad-wa{padding:14px;right:16px;bottom:16px}#ad-wa span{display:none}}';
+    document.head.appendChild(css);
+    document.body.appendChild(a);
+  }
+  if (document.body) waButton(); else document.addEventListener('DOMContentLoaded', waButton);
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href*="wa.me/"]');
+    if (!a) return;
+    gtag('event', 'generate_lead', { method: 'whatsapp' });
+    try { navigator.sendBeacon(API + '/t', JSON.stringify({ ev: 'whatsapp', p: location.pathname, vid: visitorId(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone })); } catch (err) { /* ignore */ }
+  });
+
   if (!saved) {
     if (document.body) showBanner();
     else document.addEventListener('DOMContentLoaded', showBanner);
