@@ -1,0 +1,166 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Portfolio (adspecial1.github.io) visit tracking, lead form and admin dashboard API.
+Parameters:
+  AdminEmail:
+    Type: String
+    Description: Dashboard login email and where new-lead alerts are sent.
+  AllowedOrigins:
+    Type: CommaDelimitedList
+    Default: https://adspecial1.github.io,http://localhost:4173,http://localhost:5173
+Resources:
+  Table:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: pk, AttributeType: S}, {AttributeName: sk, AttributeType: S}]
+      KeySchema: [{AttributeName: pk, KeyType: HASH}, {AttributeName: sk, KeyType: RANGE}]
+      TimeToLiveSpecification: {AttributeName: ttl, Enabled: true}
+  LeadTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription: [{Protocol: email, Endpoint: !Ref AdminEmail}]
+  FnRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: sts:AssumeRole}]
+      ManagedPolicyArns: [arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole]
+      Policies:
+        - PolicyName: app
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - {Effect: Allow, Action: [dynamodb:PutItem, dynamodb:Query], Resource: !GetAtt Table.Arn}
+              - {Effect: Allow, Action: sns:Publish, Resource: !Ref LeadTopic}
+  FnLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-api', RetentionInDays: 30}
+  Fn:
+    Type: AWS::Lambda::Function
+    DependsOn: FnLogs
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-api'
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 10
+      Role: !GetAtt FnRole.Arn
+      Environment: {Variables: {TABLE: !Ref Table, TOPIC: !Ref LeadTopic}}
+      Code:
+        ZipFile: |
+          const{DynamoDBClient}=require('@aws-sdk/client-dynamodb');
+          const{DynamoDBDocumentClient,PutCommand,QueryCommand}=require('@aws-sdk/lib-dynamodb');
+          const{SNSClient,PublishCommand}=require('@aws-sdk/client-sns');
+          const db=DynamoDBDocumentClient.from(new DynamoDBClient({}));
+          const sns=new SNSClient({});
+          const T=process.env.TABLE;
+          const clip=(v,n=300)=>typeof v==='string'?v.slice(0,n):typeof v==='number'&&isFinite(v)?v:undefined;
+          const res=(c,b)=>({statusCode:c,headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+          const id=()=>Math.random().toString(36).slice(2,8);
+          exports.handler=async(e)=>{
+            const r=e.routeKey;let b={};
+            try{b=JSON.parse(e.isBase64Encoded?Buffer.from(e.body||'','base64').toString():e.body||'{}')}catch{return res(400,{error:'bad json'})}
+            const now=new Date(),iso=now.toISOString();
+            if(r==='POST /t'){
+              const f=['p','ref','title','tz','lang','dev','os','osv','br','model','vid','sid','src','med','cmp','consent'];
+              const it={pk:'v#'+iso.slice(0,10),sk:iso+'#'+id(),ttl:Math.floor(now/1000)+400*86400,sw:clip(b.sw),sh:clip(b.sh)};
+              for(const k of f)it[k]=clip(b[k]);
+              await db.send(new PutCommand({TableName:T,Item:JSON.parse(JSON.stringify(it))}));
+              return res(204,{});
+            }
+            if(r==='POST /lead'){
+              if(b.website)return res(200,{ok:true});
+              const L={name:clip(b.name,100),email:clip(b.email,200),phone:clip(b.phone,30),need:clip(b.need,3000),budget:clip(b.budget,60),tz:clip(b.tz,60),page:clip(b.page,200),vid:clip(b.vid)};
+              if(!L.name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(L.email||'')||!L.need||b.consent!==true)return res(400,{error:'Please fill in name, a valid email, your requirement and tick the consent box.'});
+              if(L.phone&&!/^[+()\d\s-]{6,30}$/.test(L.phone))return res(400,{error:'Phone can contain digits, spaces, + ( ) - only.'});
+              await db.send(new PutCommand({TableName:T,Item:JSON.parse(JSON.stringify({pk:'lead',sk:iso+'#'+id(),...L}))}));
+              await sns.send(new PublishCommand({TopicArn:process.env.TOPIC,Subject:('New lead: '+L.name).slice(0,99),Message:`Name: ${L.name}\nEmail: ${L.email}\nPhone: ${L.phone||'-'}\nBudget: ${L.budget||'-'}\nTime zone: ${L.tz||'-'}\nPage: ${L.page||'-'}\n\n${L.need}`}));
+              return res(200,{ok:true});
+            }
+            if(r==='GET /admin'){
+              const days=Math.min(Math.max(parseInt(e.queryStringParameters?.days)||30,1),90);
+              const q=async(pk)=>{let out=[],k;do{const x=await db.send(new QueryCommand({TableName:T,KeyConditionExpression:'pk=:p',ExpressionAttributeValues:{':p':pk},ExclusiveStartKey:k,ScanIndexForward:false}));out.push(...x.Items);k=x.LastEvaluatedKey}while(k);return out};
+              const ds=[...Array(days)].map((_,i)=>new Date(now-i*86400e3).toISOString().slice(0,10));
+              const [visits,leads]=await Promise.all([Promise.all(ds.map(d=>q('v#'+d))).then(a=>a.flat()),q('lead')]);
+              return res(200,{visits,leads});
+            }
+            return res(404,{error:'not found'});
+          };
+  Users:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: Retain
+    Properties:
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      AdminCreateUserConfig: {AllowAdminCreateUserOnly: true}
+      Policies: {PasswordPolicy: {MinimumLength: 12, RequireLowercase: true, RequireUppercase: true, RequireNumbers: true, RequireSymbols: false, TemporaryPasswordValidityDays: 7}}
+      AccountRecoverySetting: {RecoveryMechanisms: [{Name: verified_email, Priority: 1}]}
+  UsersClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref Users
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      PreventUserExistenceErrors: ENABLED
+      IdTokenValidity: 8
+      AccessTokenValidity: 8
+      TokenValidityUnits: {IdToken: hours, AccessToken: hours, RefreshToken: days}
+  AdminUser:
+    Type: AWS::Cognito::UserPoolUser
+    Properties:
+      UserPoolId: !Ref Users
+      Username: !Ref AdminEmail
+      DesiredDeliveryMediums: [EMAIL]
+      UserAttributes: [{Name: email, Value: !Ref AdminEmail}, {Name: email_verified, Value: 'true'}]
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub '${AWS::StackName}-api'
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins: !Ref AllowedOrigins
+        AllowMethods: [GET, POST]
+        AllowHeaders: [content-type, authorization]
+        MaxAge: 3600
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties: {ApiId: !Ref Api, IntegrationType: AWS_PROXY, IntegrationUri: !GetAtt Fn.Arn, PayloadFormatVersion: '2.0'}
+  Jwt:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      ApiId: !Ref Api
+      Name: cognito
+      AuthorizerType: JWT
+      IdentitySource: [$request.header.Authorization]
+      JwtConfiguration:
+        Issuer: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${Users}'
+        Audience: [!Ref UsersClient]
+  RouteTrack:
+    Type: AWS::ApiGatewayV2::Route
+    Properties: {ApiId: !Ref Api, RouteKey: POST /t, Target: !Sub 'integrations/${Integration}'}
+  RouteLead:
+    Type: AWS::ApiGatewayV2::Route
+    Properties: {ApiId: !Ref Api, RouteKey: POST /lead, Target: !Sub 'integrations/${Integration}'}
+  RouteAdmin:
+    Type: AWS::ApiGatewayV2::Route
+    Properties: {ApiId: !Ref Api, RouteKey: GET /admin, AuthorizationType: JWT, AuthorizerId: !Ref Jwt, Target: !Sub 'integrations/${Integration}'}
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref Api
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings: {ThrottlingBurstLimit: 20, ThrottlingRateLimit: 10}
+  InvokePerm:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Fn
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*'
+Outputs:
+  ApiUrl: {Value: !GetAtt Api.ApiEndpoint}
+  UserPoolClientId: {Value: !Ref UsersClient}

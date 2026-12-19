@@ -11,6 +11,7 @@ const OUT = 'dist';
 const TODAY = new Date().toLocaleDateString('en-CA'); // local YYYY-MM-DD
 const PUBLISHED = '2026-12-19'; // guides' first publish date; bump GUIDES_UPDATED when you edit them
 const GUIDES_UPDATED = '2026-12-19';
+const PRIVACY_UPDATED = '2026-12-19';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -23,11 +24,12 @@ const faqLd = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({
 
 const CONSULT_MAIL = `${MAIL}&su=${encodeURIComponent(CONSULT.emailSubject)}&body=${encodeURIComponent(CONSULT.emailBody)}`;
 const nav = `<nav><a class="brand" href="/">${NAME}</a><div class="nl"><a href="/#services">Services</a><a href="/guides/">Guides</a><a href="/about/">About</a><a href="/${HIRE.slug}/">Hire me</a><a href="/#contact">Contact</a></div><a class="nav-btn" href="/consultation/">Free consultation</a></nav>`;
-const footer = `<footer><div><b>Services</b>${SERVICES.map((s) => `<a href="/${s.slug}/">${esc(s.title)}</a>`).join('')}</div><div><b>Guides</b>${GUIDES.map((g) => `<a href="/guides/${g.slug}/">${esc(g.title)}</a>`).join('')}</div><div><b>Projects</b>${PROJECTS.map((p) => `<a href="/projects/${p.slug}/">${esc(p.title)}</a>`).join('')}</div><div><b>Work with me</b><a href="/#contact">Contact</a><a href="/about/">About Aswani Dubey</a><a href="/${HYNT.slug}/">My work on the HYNT app</a><a href="/consultation/">Free 30-minute consultation</a><a href="/${HIRE.slug}/">Hire in Mumbai</a><a href="/${REMOTE.slug}/">Remote: US, UK, EU, AU</a><a href="https://www.linkedin.com/in/aswani-dubey-7170b7239/">LinkedIn</a><a href="https://github.com/ADspecial1">GitHub</a><a href="/">Portfolio home</a></div></footer>`;
+const footer = `<footer><div><b>Services</b>${SERVICES.map((s) => `<a href="/${s.slug}/">${esc(s.title)}</a>`).join('')}</div><div><b>Guides</b>${GUIDES.map((g) => `<a href="/guides/${g.slug}/">${esc(g.title)}</a>`).join('')}</div><div><b>Projects</b>${PROJECTS.map((p) => `<a href="/projects/${p.slug}/">${esc(p.title)}</a>`).join('')}</div><div><b>Work with me</b><a href="/#contact">Contact</a><a href="/about/">About Aswani Dubey</a><a href="/${HYNT.slug}/">My work on the HYNT app</a><a href="/consultation/">Free 30-minute consultation</a><a href="/${HIRE.slug}/">Hire in Mumbai</a><a href="/${REMOTE.slug}/">Remote: US, UK, EU, AU</a><a href="https://www.linkedin.com/in/aswani-dubey-7170b7239/">LinkedIn</a><a href="https://github.com/ADspecial1">GitHub</a><a href="/">Portfolio home</a><a href="/privacy/">Privacy</a><a href="#" onclick="openConsent();return false">Cookie settings</a></div></footer>`;
 const cta = `<section class="cta"><h2>Talk it through for free</h2><p>Book a free 30-minute consultation about your app, bug or website. You leave with a clear next step and a written summary, whether or not we work together.</p><a class="btn" href="/consultation/">Book a free consultation</a><p class="small">Or email <a href="${MAIL}" rel="noopener">${EMAIL}</a></p></section>`;
 
-function page({ path, title, desc, image = '/og.jpg', ld, body }) {
+function page({ path, title: full, desc, image = '/og.jpg', ld, body }) {
   const url = SITE + path;
+  const title = fitTitle(full);
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -40,6 +42,7 @@ function page({ path, title, desc, image = '/og.jpg', ld, body }) {
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/consent.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(title)}">
@@ -64,6 +67,9 @@ ${footer}
 </html>
 `;
 }
+
+// Google shows about 60 characters of a title: drop the name suffix when it would be cut off.
+const fitTitle = (t) => (t.length <= 60 ? t : t.replace(` | ${NAME}`, ''));
 
 const list = (items) => `<ul class="checks">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
 const faqHtml = (faq) => `<section><h2>Questions clients ask</h2>${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>`;
@@ -138,11 +144,41 @@ pages.push({
     faqLd(CONSULT.faq),
     crumbs([['Home', '/'], [CONSULT.title, `/${CONSULT.slug}/`]]),
   ],
-  body: `<header class="hero"><p class="eyebrow">Free · 30 minutes · No obligation</p><h1>${esc(CONSULT.h1)}</h1><p class="lede">${esc(CONSULT.desc)}</p><a class="btn" href="${CONSULT_MAIL}" rel="noopener">Request a time by email</a><p class="small">Opens Gmail with a few questions filled in. Or write to ${EMAIL}.</p></header>
+  body: `<header class="hero"><p class="eyebrow">Free · 30 minutes · No obligation</p><h1>${esc(CONSULT.h1)}</h1><p class="lede">${esc(CONSULT.desc)}</p><a class="btn" href="#request">Send your requirement</a><p class="small">Or <a href="${CONSULT_MAIL}" rel="noopener">request a time by email</a>.</p></header>
 <section><p>${esc(CONSULT.intro)}</p></section>
+<section id="request"><h2>Tell me what you need</h2><p>Fill this in and I reply within 24 hours with times for a call. Prefer email? Write to ${EMAIL}.</p>
+<form class="lead" novalidate>
+<label>Your name<input name="name" required maxlength="100" autocomplete="name"></label>
+<label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
+<label><span>Phone or WhatsApp <small>(optional)</small></span><input name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
+<label><span>Budget <small>(optional)</small></span><select name="budget"><option value="">Not sure yet</option><option>Under $500</option><option>$500 to $2,000</option><option>$2,000 to $5,000</option><option>Over $5,000</option></select></label>
+<label class="full">What do you need?<textarea name="need" required maxlength="3000" rows="5" placeholder="New app, a bug to fix, a website, AI chatbot... deadline and platform help."></textarea></label>
+<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<label class="check full"><input type="checkbox" name="consent" required><span>I agree that Aswani Dubey may store these details to reply to me, as described in the <a href="/privacy/">privacy policy</a>.</span></label>
+<button class="btn" type="submit">Send request</button><p class="msg" role="status" aria-live="polite"></p>
+</form>
+<script>
+document.querySelector('form.lead').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  var f = e.target, msg = f.querySelector('.msg'), btn = f.querySelector('button');
+  if (!f.reportValidity()) return;
+  var d = Object.fromEntries(new FormData(f));
+  d.consent = f.consent.checked; d.tz = Intl.DateTimeFormat().resolvedOptions().timeZone; d.page = location.pathname; d.vid = window.adVisitorId && window.adVisitorId();
+  btn.disabled = true; msg.textContent = 'Sending...';
+  try {
+    var r = await fetch(window.AD_API + '/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(j.error || 'Something went wrong.');
+    f.reset(); msg.textContent = 'Thanks! I will reply by email within 24 hours.';
+    window.gtag && gtag('event', 'generate_lead', { method: 'form' });
+  } catch (err) { msg.textContent = err.message + ' You can also email ${EMAIL}.'; }
+  btn.disabled = false;
+});
+</script></section>
+
 <section><h2>Who it's for</h2><div class="cards">${CONSULT.forWho.map(([t, d]) => `<div class="card"><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div></section>
 <section><h2>What you get</h2>${list(CONSULT.youGet)}</section>
-<section><h2>How it works</h2><ol class="steps">${CONSULT.steps.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol><a class="btn" href="${CONSULT_MAIL}" rel="noopener">Request a time by email</a></section>
+<section><h2>How it works</h2><ol class="steps">${CONSULT.steps.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol><a class="btn" href="#request">Send your requirement</a></section>
 <section><h2>Topics I can help with</h2><div class="cards">${SERVICES.map((s) => `<a class="card" href="/${s.slug}/"><b>${esc(s.title)}</b><span>${esc(s.desc)}</span></a>`).join('')}</div></section>
 ${faqHtml(CONSULT.faq)}`,
 });
@@ -169,7 +205,7 @@ for (const g of GUIDES) {
   const sec = ([h, paras, code]) => `<section><h2>${esc(h)}</h2>${h === 'Checklist' ? list(paras) : paras.map((t) => `<p>${esc(t)}</p>`).join('')}${code ? `<pre><code>${esc(code)}</code></pre>` : ''}</section>`;
   pages.push({
     path,
-    title: `${g.title} | ${NAME}`,
+    title: `${g.seoTitle} | ${NAME}`,
     desc: g.desc,
     ld: [
       { '@type': 'TechArticle', headline: g.title, description: g.desc, author: person, publisher: person, datePublished: PUBLISHED, dateModified: GUIDES_UPDATED, mainEntityOfPage: SITE + path, image: `${SITE}/og.jpg` },
@@ -222,6 +258,24 @@ pages.push({
 ${cta}`,
 });
 
+pages.push({
+  path: '/privacy/',
+  title: `Privacy Policy | ${NAME}`,
+  desc: 'How this website uses analytics and cookies, what is collected, and how to ask for your data to be deleted.',
+  ld: [crumbs([['Home', '/'], ['Privacy', '/privacy/']])],
+  body: `<header class="hero"><p class="eyebrow">Privacy</p><h1>Privacy policy</h1><p class="lede">Short version: I count visits to improve this site. No ads, nothing sold, and you can say no.</p><p class="small">Last updated ${PRIVACY_UPDATED}</p></header>
+<section><h2>What is collected</h2>${list([
+    'If you accept cookies: Google Analytics 4 records the pages you view, how you arrived (for example a search or a link), approximate location (city or country), device type, browser, operating system and screen size, using a cookie to recognise repeat visits.',
+    'If you decline: Google Analytics receives anonymous, cookieless signals only, used for counting visits. Nothing is stored on your device.',
+    'Visit log on my own server (Amazon Web Services, Mumbai): the page, the referring site, device type, operating system, browser, screen size, language and time zone. No IP address is stored. A random visitor ID is added only if you accept cookies. Entries are deleted automatically after about 13 months.',
+    'If you use the request form, email me or book a consultation: your name, email address, phone number if you give one, and whatever you write, used only to reply to you and stored on my AWS account.',
+    'I do not collect your phone number, email address or name automatically, and I do not buy or sell personal data.',
+  ])}</section>
+<section><h2>Who processes it</h2><p>Analytics is provided by Google (Google Analytics 4) and by my own logging on Amazon Web Services in Mumbai, India. The site is hosted on GitHub Pages, which keeps standard server logs. Email goes through Gmail.</p></section>
+<section><h2>Your choices</h2><ul class="checks"><li>Change your cookie choice at any time: <a href="#" onclick="openConsent();return false">Cookie settings</a>.</li><li>Ask me to delete anything you sent me by writing to ${EMAIL}.</li><li>Browser tools such as private browsing or tracking protection also block analytics.</li></ul></section>
+${cta}`,
+});
+
 // Guard: every page must have a unique title, description and path.
 for (const key of ['path', 'title', 'desc']) {
   const seen = new Set();
@@ -230,6 +284,7 @@ for (const key of ['path', 'title', 'desc']) {
     seen.add(p[key]);
   }
 }
+for (const p of pages) if (fitTitle(p.title).length > 60) throw new Error(`seo-pages: title over 60 chars: ${p.path}`);
 for (const p of pages) if (p.desc.length > 160) throw new Error(`seo-pages: description over 160 chars (${p.desc.length}): ${p.path}`);
 
 for (const p of pages) {
@@ -239,7 +294,7 @@ for (const p of pages) {
 }
 
 writeFileSync(join(OUT, 'seo.css'), `/* Matches the React site: Outfit text, bold sans headlines, italic serif section titles, orange labels. */
-:root{color-scheme:dark;--bg:#000;--panel:#111;--ink:#f0ede6;--soft:rgba(240,237,230,.66);--mute:rgba(240,237,230,.42);--acc:#FF7F3E;--line:#1f1f1f;--serif:ui-serif,Georgia,Cambria,'Times New Roman',serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root{color-scheme:dark;--bg:#000;--panel:#111;--ink:#f0ede6;--soft:rgba(240,237,230,.66);--mute:rgba(240,237,230,.6);--acc:#FF7F3E;--line:#1f1f1f;--serif:ui-serif,Georgia,Cambria,'Times New Roman',serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Outfit,system-ui,sans-serif;font-weight:300;overflow-x:clip}
@@ -320,6 +375,12 @@ footer b{color:var(--acc);text-transform:uppercase;letter-spacing:.18em;font-siz
 footer a{color:var(--mute);text-decoration:none;font-size:15px;line-height:1.45}footer a:hover{color:var(--ink)}
 
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:2px;margin:0;max-width:none!important}
+form.lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;max-width:820px;margin-top:24px}
+form.lead label{display:flex;flex-direction:column;gap:8px;font-size:15px;color:var(--mute)}form.lead .full{grid-column:1/-1}form.lead small{opacity:.8}
+form.lead input,form.lead select,form.lead textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid #2a2a2a;border-radius:14px;padding:12px 14px;min-height:48px}
+form.lead input:focus,form.lead select:focus,form.lead textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+form.lead .check{flex-direction:row;align-items:flex-start;gap:10px}form.lead .check input{min-height:0;width:20px;height:20px;margin-top:2px;accent-color:var(--acc)}
+form.lead .hp{position:absolute;left:-9999px}form.lead button{justify-self:start;border:0;cursor:pointer}form.lead button:disabled{opacity:.6}form.lead .msg{grid-column:1/-1;margin:0;color:var(--ink)}
 .facts div{background:var(--panel);padding:18px 20px}.facts dt{color:var(--acc);font-size:13px;text-transform:uppercase;letter-spacing:.15em}.facts dd{margin:4px 0 0}
 @media(max-width:760px){
   nav{grid-template-columns:1fr auto;padding:12px 16px}

@@ -54,13 +54,13 @@ export default function Footer() {
 
             <nav aria-label="Services" className="flex flex-wrap justify-center gap-x-8 gap-y-3 pb-10 max-w-4xl mx-auto">
                 <a href="/consultation/" className="text-[#FF7F3E] hover:text-white transition-colors interactable text-sm font-semibold">Free Consultation</a>
-                <a href="/react-native-bug-fix/" className="text-gray-500 hover:text-white transition-colors interactable text-sm">App Bug Fixing</a>
-                <a href="/react-native-chat-calls-push/" className="text-gray-500 hover:text-white transition-colors interactable text-sm">Chat, Calls & Push</a>
-                <a href="/mobile-app-and-website-development/" className="text-gray-500 hover:text-white transition-colors interactable text-sm">Apps & Websites</a>
-                <a href="/ai-chatbot-and-backend-development/" className="text-gray-500 hover:text-white transition-colors interactable text-sm">AI & Backends</a>
-                <a href="/hire-react-native-developer-mumbai/" className="text-gray-500 hover:text-white transition-colors interactable text-sm">Hire in Mumbai</a>
-                <a href="/guides/" className="text-gray-500 hover:text-white transition-colors interactable text-sm">Guides</a>
-                <a href="/about/" className="text-gray-500 hover:text-white transition-colors interactable text-sm">About</a>
+                <a href="/react-native-bug-fix/" className="text-gray-400 hover:text-white transition-colors interactable text-sm">App Bug Fixing</a>
+                <a href="/react-native-chat-calls-push/" className="text-gray-400 hover:text-white transition-colors interactable text-sm">Chat, Calls & Push</a>
+                <a href="/mobile-app-and-website-development/" className="text-gray-400 hover:text-white transition-colors interactable text-sm">Apps & Websites</a>
+                <a href="/ai-chatbot-and-backend-development/" className="text-gray-400 hover:text-white transition-colors interactable text-sm">AI & Backends</a>
+                <a href="/hire-react-native-developer-mumbai/" className="text-gray-400 hover:text-white transition-colors interactable text-sm">Hire in Mumbai</a>
+                <a href="/guides/" className="text-gray-400 hover:text-white transition-colors interactable text-sm">Guides</a>
+                <a href="/about/" className="text-gray-400 hover:text-white transition-colors interactable text-sm">About</a>
             </nav>
 
             <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-gray-800/50">
@@ -71,6 +71,8 @@ export default function Footer() {
                 </div>
 
                 <div className="flex items-center gap-8">
+                    <a href="/privacy/" className="text-gray-400 hover:text-white transition-colors interactable text-sm">Privacy</a>
+                    <button onClick={() => (window as unknown as { openConsent?: () => void }).openConsent?.()} className="interactable text-gray-400 hover:text-white transition-colors text-sm">Cookie settings</button>
                     <p className="text-gray-500 text-sm">© {new Date().getFullYear()} Aswani. All rights reserved.</p>
                     <button onClick={scrollToTop} className="interactable text-gray-400 hover:text-white transition-colors text-sm font-semibold uppercase tracking-wider hidden md:block">
                         Back to Top ↑

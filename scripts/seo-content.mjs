@@ -613,3 +613,26 @@ export const HYNT = {
     ['Analytics', 'An event pipeline on AWS (API Gateway, SQS, S3, Athena) that feeds the admin dashboard.'],
   ],
 };
+
+// Short <title> for guides (Google shows about 60 characters); the full title stays as the h1.
+const GUIDE_SEO_TITLES = {
+  'android-chat-notification-loses-messages-messagingstyle': 'Android Chat Notification Loses Messages: MessagingStyle Fix',
+  'aws-serverless-app-analytics-sqs-s3-athena': 'Cheap App Analytics on AWS: SQS, S3 and Athena',
+  'cometchat-chat-unavailable-after-logout-login': 'CometChat Not Connecting After Logout and Login: Fix',
+  'cometchat-delivered-tick-not-updating-app-killed': 'CometChat Delivered Tick Not Updating When App Is Killed',
+  'cometchat-err-too-many-requests-send-queue': 'CometChat ERR_TOO_MANY_REQUESTS: A Serial Send Queue',
+  'cometchat-uikit-undefined-native-peer-dependency': 'CometChatUIKit Undefined in React Native: Peer Deps Fix',
+  'gsap-from-react-strictmode-invisible': 'GSAP from() Invisible in React StrictMode: Use fromTo()',
+  'pod-install-cannot-load-kconv-ruby-cocoapods': 'pod install: cannot load such file -- kconv (Fix)',
+  'react-native-android-double-tap-duplicate-submit': 'React Native Double Tap Creates Duplicates on Android',
+  'react-native-chat-file-attachments-s3': 'React Native Chat Attachments: Upload to S3 First',
+  'react-native-document-picker-upload-0-bytes-ios': 'React Native iOS Upload Sends 0 Bytes: copyTo Fix',
+  'react-native-force-update-not-showing-ios': 'React Native Force Update Not Showing on iOS: Fix',
+  'react-native-ios-keyboard-composer-jumps': 'React Native iOS Chat Input Jumps With Keyboard: Fix',
+  'react-native-ios-voip-call-not-ringing': 'React Native iOS Calls Not Ringing When App Is Closed',
+  'react-native-large-image-crash-out-of-memory': 'React Native Large Image Crash (Out of Memory): Fix',
+  'react-native-offline-chat-message-queue': 'React Native Offline Chat Queue That Survives Restarts',
+  'react-native-push-notification-routing-deep-links': 'React Native Push Notification Routing That Works',
+  'react-navigation-unsaved-changes-back-confirm': 'React Navigation Unsaved Changes Prompt (Back + Swipe)',
+};
+for (const g of GUIDES) g.seoTitle = GUIDE_SEO_TITLES[g.slug] ?? g.title;
