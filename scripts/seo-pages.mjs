@@ -198,7 +198,8 @@ for (const g of GUIDES) {
     body: `<header class="hero"><p class="eyebrow">Guide</p><h1>${esc(g.title)}</h1><p class="lede">${esc(g.desc)}</p><p class="small">By ${NAME} · Updated ${GUIDES_UPDATED}</p></header>
 ${g.sections.map(sec).join('\n')}
 <section><h2>Need a hand with this?</h2><p>I fix problems like this for clients under <a href="/${svc.slug}/">${esc(svc.title)}</a>. If you are stuck, <a href="/consultation/">book a free 30-minute consultation</a> and send the error or a screen recording.</p></section>
-${guideLinks(GUIDES.filter((o) => o !== g && o.service === g.service))}`,
+${guideLinks(GUIDES.filter((o) => o !== g && o.service === g.service))}
+${cta}`,
   });
 }
 
